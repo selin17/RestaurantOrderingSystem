@@ -1,4 +1,3 @@
-@'
 # Restaurant Ordering System
 
 A modular, object-oriented **Restaurant Ordering & Management System** built in Java. This project demonstrates clean domain modeling, custom exception handling, software design patterns, and comprehensive unit testing.
