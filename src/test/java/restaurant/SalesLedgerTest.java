@@ -2,10 +2,6 @@ package restaurant;
 
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,6 +17,13 @@ class SalesLedgerTest {
         ledger.onStatusChanged(order);
         ledger.onStatusChanged(order);
         assertEquals(List.of(order), ledger.getPaidOrders());
+    }
+
+    @Test
+    void getTotalRevenueSumsPaidOrders() {
+        order.addItem("Cola", 2);
+        order.pay(new CashPayment(TestData.money("100")), TestData.TODAY);
+        ledger.onStatusChanged(order);
         assertEquals(TestData.money("60.00"), ledger.getTotalRevenue());
     }
 

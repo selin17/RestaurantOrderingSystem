@@ -3,18 +3,19 @@ package restaurant;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class MenuItemTest {
     @Test
-    void constructorCreatesItemWithTrimmedNameAndTwoDecimalPrice() {
+    void constructorTrimsName() {
         MenuItem item = new MenuItem(" Cake ", new BigDecimal("50"), Category.DESSERT);
         assertEquals("Cake", item.getName());
+    }
+
+    @Test
+    void constructorStoresPriceWithTwoDecimals() {
+        MenuItem item = new MenuItem("Cake", new BigDecimal("50"), Category.DESSERT);
         assertEquals(new BigDecimal("50.00"), item.getPrice());
     }
 

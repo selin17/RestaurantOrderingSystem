@@ -3,9 +3,7 @@ package restaurant;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,10 +27,16 @@ class OrderTest {
     }
 
     @Test
-    void addItemMergesQuantitiesOfSameItem() {
+    void addItemMergesSameItemIntoOneLine() {
         order.addItem("Cola", 1);
         order.addItem("Cola", 2);
         assertEquals(1, order.getLines().size());
+    }
+
+    @Test
+    void addItemAddsUpQuantitiesOfSameItem() {
+        order.addItem("Cola", 1);
+        order.addItem("Cola", 2);
         assertEquals(3, order.getLines().get(0).quantity());
     }
 
@@ -42,7 +46,12 @@ class OrderTest {
     }
 
     @Test
-    void addItemRejectsNegativeQuantityAndKeepsOrder() {
+    void addItemRejectsNegativeQuantity() {
+        assertThrows(InvalidInputException.class, () -> order.addItem("Cola", -1));
+    }
+
+    @Test
+    void rejectedAddItemKeepsExistingQuantity() {
         order.addItem("Cola", 2);
         assertThrows(InvalidInputException.class, () -> order.addItem("Cola", -1));
         assertEquals(2, order.getLines().get(0).quantity());
@@ -89,8 +98,14 @@ class OrderTest {
     @Test
     void payMarksOrderPaid() {
         order.addItem("Cola", 1);
-        Payment payment = payWithCash();
+        payWithCash();
         assertEquals(OrderStatus.PAID, order.getStatus());
+    }
+
+    @Test
+    void payChargesOrderTotal() {
+        order.addItem("Cola", 1);
+        Payment payment = payWithCash();
         assertEquals(TestData.money("30.00"), payment.amount());
     }
 
@@ -113,13 +128,27 @@ class OrderTest {
     }
 
     @Test
-    void failedPaymentKeepsOrderOpenAndDoesNotNotify() {
+    void payRejectsFailedPayment() {
+        order.addItem("Cola", 1);
+        assertThrows(PaymentFailedException.class,
+                () -> order.pay(new CashPayment(BigDecimal.ONE), TestData.TODAY));
+    }
+
+    @Test
+    void failedPaymentKeepsOrderOpen() {
+        order.addItem("Cola", 1);
+        assertThrows(PaymentFailedException.class,
+                () -> order.pay(new CashPayment(BigDecimal.ONE), TestData.TODAY));
+        assertEquals(OrderStatus.OPEN, order.getStatus());
+    }
+
+    @Test
+    void failedPaymentDoesNotNotifyObservers() {
         List<OrderStatus> seen = new ArrayList<>();
         order.addObserver(o -> seen.add(o.getStatus()));
         order.addItem("Cola", 1);
         assertThrows(PaymentFailedException.class,
                 () -> order.pay(new CashPayment(BigDecimal.ONE), TestData.TODAY));
-        assertEquals(OrderStatus.OPEN, order.getStatus());
         assertTrue(seen.isEmpty());
     }
 

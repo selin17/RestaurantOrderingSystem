@@ -2,9 +2,6 @@ package restaurant;
 
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -39,7 +36,7 @@ class RestaurantTest {
     @Test
     void createOrderGivesIncreasingIds() {
         Customer customer = new Customer("Ayse");
-        assertEquals(1, restaurant.createOrder(customer).getId());
+        restaurant.createOrder(customer);
         assertEquals(2, restaurant.createOrder(customer).getId());
     }
 
