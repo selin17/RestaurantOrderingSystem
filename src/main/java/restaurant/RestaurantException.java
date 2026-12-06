@@ -1,7 +1,7 @@
 package restaurant;
 
-public class RestaurantException extends RuntimeException {
-    public RestaurantException(String message) {
+public abstract class RestaurantException extends RuntimeException {
+    protected RestaurantException(String message) {
         super(message);
     }
 }
