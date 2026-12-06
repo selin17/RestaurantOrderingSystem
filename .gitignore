@@ -3,3 +3,4 @@ lib/
 target/
 .vscode/
 *.class
+out/
